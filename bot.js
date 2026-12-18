@@ -672,9 +672,9 @@ const jigClient = new Client({
   ],
 })
 // Log in to Discord with your clients tokens
-minutesClient.login(process.env.MINUTES_DISCORD_TOKEN)
-dataClient.login(process.env.DATA_DISCORD_TOKEN)
-jigClient.login(process.env.JIG_DISCORD_TOKEN)
+minutesClient.login(process.env.MINUTES_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
+dataClient.login(process.env.DATA_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
+jigClient.login(process.env.JIG_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 jigClient.on('ready', (client) => {
   var gifLoop = setInterval(() => {

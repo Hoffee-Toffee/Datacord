@@ -28,7 +28,7 @@ const client = new Client({
   ],
 })
 
-client.login(process.env.CLARKE_DISCORD_TOKEN)
+client.login(process.env.CLARKE_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 const colors = {
   yellow: 16567828, // Requested (Initial request, no action taken)

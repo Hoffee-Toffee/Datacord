@@ -29,7 +29,7 @@ const channelId = '1206705530740019230'
 const avKey = process.env.AV_API_KEY
 
 // Log in to Discord with your client's token
-client.login(process.env.CLARKE_DISCORD_TOKEN)
+client.login(process.env.CLARKE_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 let bot
 

@@ -31,7 +31,7 @@ const client = new Client({
 })
 
 // Log in to Discord with your client's token
-client.login(process.env.CLARKE_DISCORD_TOKEN)
+client.login(process.env.CLARKE_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 async function fetchAccount() {
   const options = {
