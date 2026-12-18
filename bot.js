@@ -324,7 +324,7 @@ const dataClient = new Client({
   ],
 })
 
-dataClient.login(process.env.DATA_DISCORD_TOKEN)
+dataClient.login(process.env.DATA_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 dataClient.on('ready', () => {
   dataPresence()
