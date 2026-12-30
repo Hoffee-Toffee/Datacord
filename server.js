@@ -254,14 +254,25 @@ function getGif() {
     '&key=' +
     process.env.TENOR_KEY +
     '&client_key=gif_bot&limit=10&random=true'
-  var response = fetchUrl(url, async function (error, meta, body) {
-    var data = JSON.parse(body.toString())
-    // Retrieve the first non-blacklisted GIF
-    var blacklist = await getData('blacklist')
+  // A failed search (an error answer has no results) skips this GIF; it must not stop the server
+  fetchUrl(url, async function (error, meta, body) {
+    try {
+      if (error) throw error
+      var data = JSON.parse(body.toString())
+      if (!Array.isArray(data.results)) {
+        throw new Error(data.error?.message ?? 'no results in the answer')
+      }
+      // Retrieve the first non-blacklisted GIF
+      var blacklist = (await getData('blacklist')) ?? []
 
-    var gif = data.results.find((result) => !blacklist.includes(result.itemurl))
+      var gif = data.results.find(
+        (result) => !blacklist.includes(result.itemurl)
+      )
 
-    if (gif) sendMessage(gif.itemurl, 'GIF')
+      if (gif) sendMessage(gif.itemurl, 'GIF')
+    } catch (err) {
+      console.error('No GIF sent: ' + err.message)
+    }
   })
 }
 

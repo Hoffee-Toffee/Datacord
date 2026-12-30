@@ -230,25 +230,30 @@ client.on('ready', awaitEvent)
 
 async function awaitEvent() {
   const now = new Date()
-  const target = new Date(now.getTime())
-  target.setHours(9, 0, 0, 0)
   let event = 'pending'
-
-  const daysTillNextWeekday = now.getDay() > 4 ? 8 - now.getDay() : 1
-  target.setDate(now.getDate() + daysTillNextWeekday)
+  let [hours, minutes] = [9, 0]
+  let daysAhead = now.getDay() > 4 ? 8 - now.getDay() : 1
 
   if (![0, 6].includes(now.getDay()) && now.getHours() < 10) {
-    target.setDate(now.getDate())
+    daysAhead = 0
     if (now.getHours() === 9 && now.getMinutes() >= 30) {
-      target.setHours(10, 0, 0, 0)
+      hours = 10
       event = 'open'
     } else if (now.getHours() === 9) {
-      target.setHours(9, 30, 0, 0)
+      minutes = 30
       event = 'alert'
     }
   }
 
-  setTimeout(() => triggerEvent(event), target.getTime() - now.getTime())
+  // From today's date in one step: setting the date twice went a month too far on a month's last day
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysAhead,
+    hours,
+    minutes
+  )
+  scheduleTimeout(() => triggerEvent(event), target.getTime() - now.getTime())
 }
 
 async function triggerEvent(event) {
