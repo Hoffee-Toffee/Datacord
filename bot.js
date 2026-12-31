@@ -6,7 +6,6 @@ import {
   setDoc,
   supedb,
 } from './firebase.js'
-import { fetchUrl } from 'fetch'
 import { readFileSync, writeFileSync } from 'fs'
 import requestPkg from 'request'
 const { post } = requestPkg
@@ -47,10 +46,10 @@ module.exports = {
 
     BOTKIT SECTION END */
 
-var gifSent = false
+var countdownSent = false
 var status = null
 
-async function checkGIF() {
+async function updateJig() {
   if (Math.random() * 2000 < 1 || !status) {
     var statuses = [
       'Designing traps.',
@@ -82,13 +81,10 @@ async function checkGIF() {
 
   var currenttime = new Date()
 
-  // Send a gif every 2 hours from 8am till 2am
-  if (
-    [8, 10, 12, 14, 16, 18, 20, 22, 0, 2].includes(currenttime.getHours()) &&
-    currenttime.getMinutes() == 0 &&
-    !gifSent
-  ) {
-    if (currenttime.getHours() == 0) {
+  // Send the countdown at midnight, when there is one to send
+  if (currenttime.getHours() == 0 && currenttime.getMinutes() == 0) {
+    if (!countdownSent) {
+      countdownSent = true
       let message = checkDate(currenttime)
 
       if (message)
@@ -96,12 +92,8 @@ async function checkGIF() {
           .fetch('1145973830918094848')
           .then(async (channel) => channel.send(message))
     }
-    jigGIF()
-    gifSent = true
-  }
-  // Reset the gifSent variable when a gif hasn't been sent
-  else {
-    gifSent = false
+  } else {
+    countdownSent = false
   }
 }
 
@@ -677,12 +669,12 @@ dataClient.login(process.env.DATA_DISCORD_TOKEN).catch((e) => console.error('Dis
 jigClient.login(process.env.JIG_DISCORD_TOKEN).catch((e) => console.error('Discord login failed, bot off:', e.code ?? e.message))
 
 jigClient.on('ready', (client) => {
-  var gifLoop = setInterval(() => {
-    checkGIF()
-  }, 40000) // Every 40 seconds, check if a gif should be sent
+  setInterval(() => {
+    updateJig()
+  }, 40000) // Every 40 seconds, update the presence and check the countdown
 
   // Only start the bots after the first check is done
-  checkGIF()
+  updateJig()
 })
 
 // Generate southern greetings
@@ -1066,36 +1058,6 @@ jigClient.on('messageCreate', async (message) => {
       }
     })
 })
-
-async function jigGIF() {
-  await jigClient.channels
-    .fetch('1145973830918094848')
-    .then(async (channel) => {
-      var jig = await getData('jiggy')
-
-      // Get a random prompt from a random topic
-      var topic = jig.prompts[Math.floor(Math.random() * jig.prompts.length)]
-      var prompt = topic[Math.floor(Math.random() * topic.length)]
-
-      // Get the blacklist ready
-      var jigBL = jig.blacklist
-
-      // Use fetch and the Giphy API to get a random gif
-      var url =
-        'https://tenor.googleapis.com/v2/search?q=' +
-        prompt +
-        '&key=' +
-        process.env.TENOR_KEY +
-        '&client_key=gif_bot&limit=10&random=true'
-      var response = fetchUrl(url, function (error, meta, body) {
-        var data = JSON.parse(body.toString())
-        // Retrieve the first non-blacklisted GIF
-        var gif = data.results.find((result) => !jigBL.includes(result.itemurl))
-
-        if (gif) channel.send(gif.itemurl)
-      })
-    })
-}
 
 function dataPresence(trigger = 'reset') {
   // Get Data's current activity (unless the trigger is "reset")

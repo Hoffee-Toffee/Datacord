@@ -8,47 +8,10 @@ import Discord from 'discord.js'
 // define __dirname
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-var gifSent = false
-var gifQueries = [
-  {
-    query: 'dua lipa',
-    weight: 3, // 3
-  },
-  {
-    query: 'jess bush star trek nurse christine chapel',
-    weight: 5, // 2
-  },
-  {
-    query: 'death on the nile emma mackey jacqueline de bellefort',
-    weight: 7, // 2
-  },
-  {
-    query: 'sylvie sophia di martino',
-    weight: 9, // 2
-  },
-  {
-    query: 'gal gadot',
-    weight: 11, // 2
-  },
-  {
-    query: 'ava max',
-    weight: 13, // 2
-  },
-  {
-    query: 'emma mackey',
-    weight: 14, // 1
-  },
-  {
-    query: 'shin hati',
-    weight: 17, // 3
-  },
-]
-
 import { readFileSync, writeFileSync } from 'fs'
 import express, { static as _static, urlencoded, json as _json } from 'express'
 const app = express()
 import fetch from 'node-fetch'
-import { fetchUrl } from 'fetch'
 
 import {
   collection,
@@ -61,11 +24,6 @@ import sneezeHook from './sneezeHook.js'
 import requestPkg from 'request'
 const { post } = requestPkg
 import { join } from 'path'
-
-var gifLoop = setInterval(checkGIF, 40000) // Every 40 seconds, check if a gif should be sent
-
-// Only start the bots after the first check is done
-checkGIF()
 
 // const discordBotkit = require('botkit-discord')
 import './bot.js'
@@ -222,85 +180,6 @@ setInterval(async () => {
 }, 1000)
 
 app.use('/api/v1/', sneezeHook)
-
-function getGif() {
-  // Check if time for Sunday GIF
-  var currenttime = new Date()
-
-  if (currenttime.getDay() == 7 && currenttime.getHours() == 0) {
-    // Send a special gif
-    sendMessage(
-      [
-        'https://tenor.com/view/sylvie-sunday-marvel-loki-gif-22319892',
-        'https://tenor.com/view/it%27s-shin-sunday-it%27s-shin-shin-sunday-star-wars-shin-hati-star-wars-shin-sunday-gif-17221787885420664774',
-      ][Math.floor(Math.random() * 2)],
-      'GIF'
-    )
-    return
-  }
-
-  // Get a random number between 0 and the weight of the last gif
-  var random = Math.floor(
-    Math.random() * gifQueries[gifQueries.length - 1].weight
-  )
-
-  // Get a random query from the array based on the random number
-  var query = gifQueries.find((x) => random <= x.weight - 1).query
-
-  // Use fetch and the Giphy API to get a random gif
-  var url =
-    'https://tenor.googleapis.com/v2/search?q=' +
-    query +
-    '&key=' +
-    process.env.TENOR_KEY +
-    '&client_key=gif_bot&limit=10&random=true'
-  // A failed search (an error answer has no results) skips this GIF; it must not stop the server
-  fetchUrl(url, async function (error, meta, body) {
-    try {
-      if (error) throw error
-      var data = JSON.parse(body.toString())
-      if (!Array.isArray(data.results)) {
-        throw new Error(data.error?.message ?? 'no results in the answer')
-      }
-      // Retrieve the first non-blacklisted GIF
-      var blacklist = (await getData('blacklist')) ?? []
-
-      var gif = data.results.find(
-        (result) => !blacklist.includes(result.itemurl)
-      )
-
-      if (gif) sendMessage(gif.itemurl, 'GIF')
-    } catch (err) {
-      console.error('No GIF sent: ' + err.message)
-    }
-  })
-}
-
-function checkGIF() {
-  var currenttime = new Date()
-
-  console.log(
-    'Checking for gif, current time is ' +
-      currenttime.getHours() +
-      ':' +
-      currenttime.getMinutes()
-  )
-
-  // Send a gif every 2 hours from 8am till 2am
-  if (
-    ![3, 4, 5, 6, 7].includes(currenttime.getHours()) &&
-    currenttime.getMinutes() == 0 &&
-    !gifSent
-  ) {
-    console.log('Time matches, sending gif')
-    getGif()
-    gifSent = true
-  }
-  // Reset the gifSent variable when a gif hasn't been sent
-  else {
-    gifSent = false
-  }
-}
 
 async function getData(field) {
   // Get the data from local.json or from firebase if it's not there (and save it to local.json)
